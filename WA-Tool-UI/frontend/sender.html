@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WA Sender Tool</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css"/>
+  <link rel="stylesheet" href="sender.css"/>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="app-logo">
+        <div class="app-logo-icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M8 1C4.13 1 1 4.13 1 8s3.13 7 7 7 7-3.13 7-7-3.13-7-7-7zm0 2.5c1.04 0 1.88.84 1.88 1.88S9.04 7.26 8 7.26s-1.88-.84-1.88-1.88S6.96 3.5 8 3.5zm0 9.8c-1.75 0-3.29-.9-4.2-2.26.02-1.39 2.8-2.15 4.2-2.15 1.4 0 4.18.76 4.2 2.15C11.29 12.4 9.75 13.3 8 13.3z" fill="white"/>
+          </svg>
+        </div>
+        <span class="app-name">WA Tool</span>
+      </div>
+      <div class="topbar-divider"></div>
+      <nav class="topbar-nav">
+        <a class="topbar-link" href="dashboard.html">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="5" height="5" rx="1" fill="currentColor"/><rect x="8" y="1" width="5" height="5" rx="1" fill="currentColor" opacity=".5"/><rect x="1" y="8" width="5" height="5" rx="1" fill="currentColor" opacity=".5"/><rect x="8" y="8" width="5" height="5" rx="1" fill="currentColor"/></svg>
+          History
+        </a>
+        <a class="topbar-link" href="builder.html">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 10.5L5 4l3 5 2-3 2 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Excel Builder
+        </a>
+        <a class="topbar-link active" href="sender.html">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h8M7 4l3 3-3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Sender Tool
+        </a>
+        <!-- <a class="topbar-link" href="scraper.html">
+  <svg width="14" height="14" viewBox="0 0 14 14">
+    <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/>
+    <path d="M7 4v3l2 2" stroke="currentColor" stroke-width="1.5"/>
+  </svg>
+  Scraper
+</a> -->
+<a class="topbar-link" href="whatsapp_chat.html">
+  <svg width="14" height="14" viewBox="0 0 14 14">
+    <path d="M2 2h10v7H5l-3 3V2z" stroke="currentColor" stroke-width="1.4" fill="none"/>
+  </svg>
+  Chat
+</a>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <div id="sender-status-chip" class="topbar-file-chip">Ready</div>
+    </div>
+  </div>
+
+  <!-- BANNER -->
+  <div class="page-banner">
+    <div class="page-banner-inner">
+      <div class="page-banner-text">
+        <div class="page-banner-title">💬 WhatsApp Sender Tool</div>
+        <div class="page-banner-sub">Upload your Excel sheet and send bulk WhatsApp messages</div>
+      </div>
+    </div>
+  </div>
+
+  <main>
+
+    <!-- CHECKPOINT BANNER (shown if checkpoint exists on page load) -->
+    <div id="checkpoint-banner" class="zoho-card" style="display:none;">
+      <div class="zoho-card-header" style="background:var(--amber-lt);border-bottom:2px solid #ffe082;">
+        <div class="zch-left">
+          <div class="zch-icon" style="background:var(--amber);color:#fff;">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v5l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/></svg>
+          </div>
+          <span class="zch-title" style="color:var(--amber);">⚡ Checkpoint Found — Previous batch was interrupted</span>
+        </div>
+      </div>
+      <div class="zoho-card-body" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+        <div style="font-size:13px;color:var(--t2);">
+          A previous sending session was interrupted at row <strong id="checkpoint-row">?</strong>.
+          Upload the same Excel file to resume from that row, or clear the checkpoint to restart from the beginning.
+        </div>
+        <button class="btn-secondary" onclick="clearCheckpoint()" style="white-space:nowrap;">
+          🗑️ Clear Checkpoint (restart from beginning)
+        </button>
+      </div>
+    </div>
+
+    <!-- INFO EXPANDER -->
+    <div class="zoho-card">
+      <div class="zoho-card-header blue expander-header" onclick="toggleExpander()">
+        <div class="zch-left">
+          <div class="zch-icon">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/><path d="M8 7v4M8 5.5v.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </div>
+          <span class="zch-title">ℹ️ How does sender profile work?</span>
+        </div>
+        <span id="expander-arrow" style="color:rgba(255,255,255,0.5);font-size:12px;transition:transform 0.2s;">▼</span>
+      </div>
+      <div id="expander-body" class="expander-body" style="display:none;">
+        <div class="zoho-card-body">
+          <p style="color:var(--t2);font-size:13px;font-weight:600;margin-bottom:10px;">Profile folder = Phone Number <span style="font-weight:400;color:var(--t3)">(not sender label)</span></p>
+          <table class="zoho-table info-table">
+            <thead>
+              <tr><th>Situation</th><th>What happens</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Same number used again</td><td><span class="pill pill-sent">Auto-login ✅ No QR needed</span></td></tr>
+              <tr><td>New number</td><td><span class="pill" style="background:var(--amber-lt);color:var(--amber);border:1px solid #ffe082;">New folder → QR scan once 📲</span></td></tr>
+              <tr><td>Mismatch in folder</td><td><span class="pill pill-failed">Skipped with clear error ❌</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- UPLOAD CARD -->
+    <div id="upload-card" class="zoho-card">
+      <div class="zoho-card-header teal">
+        <div class="zch-left">
+          <div class="zch-icon">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13 3H3a1 1 0 00-1 1v8a1 1 0 001 1h10a1 1 0 001-1V4a1 1 0 00-1-1z" stroke="currentColor" stroke-width="1.4"/><path d="M5 7h6M5 9.5h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </div>
+          <span class="zch-title">📁 Upload Excel File</span>
+        </div>
+      </div>
+      <div class="zoho-card-body">
+        <div class="dropzone" id="dropzone"
+             ondragover="event.preventDefault();this.classList.add('over')"
+             ondragleave="this.classList.remove('over')"
+             ondrop="onDrop(event)">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M16 22V10M10 16l6-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="2" y="2" width="28" height="28" rx="6" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3"/></svg>
+          <p class="dz-title">Drag & drop your .xlsx here</p>
+          <p class="dz-sub">or</p>
+          <label class="dz-browse-btn">
+            Browse File
+            <input type="file" id="file-input" accept=".xlsx" style="display:none" onchange="onFileSelect(event)"/>
+          </label>
+        </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILE PREVIEW CARD (hidden until file loaded) -->
+    <div id="preview-card" class="zoho-card" style="display:none;">
+      <div class="zoho-card-header teal">
+        <div class="zch-left">
+          <div class="zch-icon">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="1.5" width="13" height="13" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 5.5h13M5.5 5.5v9" stroke="currentColor" stroke-width="1.4"/></svg>
+          </div>
+          <span class="zch-title">File Preview</span>
+          <span class="row-badge" id="preview-row-count">0 rows</span>
+        </div>
+        <div class="zch-actions" style="display:flex; align-items:center; gap:12px;">
+          <span id="file-name-chip" class="topbar-file-chip" style="background:rgba(0,137,123,0.1);border-color:var(--teal);color:var(--teal-dk);">—</span>
+          <button id="start-sending-btn" onclick="startSending()" class="btn-primary" style="padding:6px 18px; font-size:13px; background:var(--teal); border:none; display:inline-flex; align-items:center; gap:6px;">
+            🚀 Start Sending
+          </button>
+          <label style="margin-left:10px; font-size:13px;">
+    <input type="checkbox" id="showChrome" checked>
+    Show Chrome
+  </label>
+        </div>
+      </div>
+
+      <!-- Profile status banners -->
+      <div id="profile-banners" style="padding:0 18px 0;display:flex;flex-direction:column;gap:8px;"></div>
+
+      <div class="table-outer">
+        <table class="zoho-table" id="preview-table">
+          <thead id="preview-thead"></thead>
+          <tbody id="preview-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Settings moved here for review -->
+      <div style="padding:20px 24px; background:#f8fafc; border-top:1px solid var(--border); border-radius:0 0 12px 12px; display:flex; flex-wrap:wrap; justify-content:center; gap:24px;">
+        <label style="font-size:13px;font-weight:600;color:var(--t2);display:flex;flex-direction:column;gap:4px;">
+          🕔 Cut-off Time
+          <input type="time" id="cutoff-time" value="17:00" style="padding:8px 12px;border-radius:8px;border:1.5px solid #cbd5e1;font-family:Inter;font-weight:500;color:var(--t1);cursor:pointer;background:#fff;">
+        </label>
+        <label style="font-size:13px;font-weight:600;color:var(--t2);display:flex;flex-direction:column;gap:4px;">
+          💬 Msg Delay (s)
+          <input type="number" id="message-delay" value="15" min="1" max="300" style="width:100px;padding:8px 12px;border-radius:8px;border:1.5px solid #cbd5e1;font-family:Inter;font-weight:500;color:var(--t1);background:#fff;">
+        </label>
+        <label style="font-size:13px;font-weight:600;color:var(--t2);display:flex;flex-direction:column;gap:4px;">
+          ⏳ Row Gap (s)
+          <input type="number" id="row-gap-delay" value="90" min="1" max="600" style="width:110px;padding:8px 12px;border-radius:8px;border:1.5px solid #cbd5e1;font-family:Inter;font-weight:500;color:var(--t1);background:#fff;">
+        </label>
+        <label style="font-size:13px;font-weight:600;color:var(--t2);display:flex;flex-direction:column;gap:4px;">
+          🚀 Load Timeout (s)
+          <input type="number" id="load-timeout" value="30" min="1" max="300" style="width:100px;padding:8px 12px;border-radius:8px;border:1.5px solid #cbd5e1;font-family:Inter;font-weight:500;color:var(--t1);background:#fff;">
+        </label>
+      </div>
+    </div>
+
+    <!-- PROGRESS CARD (hidden until sending) -->
+    <div id="progress-card" class="zoho-card" style="display:none;">
+      <div class="zoho-card-header" style="background:var(--indigo-lt);border-bottom:2px solid var(--indigo);">
+        <div class="zch-left">
+          <div class="zch-icon" style="background:var(--indigo);color:#fff;">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v3M8 11v3M2 8h3M11 8h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <span class="zch-title">Sending Progress</span>
+          <span class="row-badge" id="progress-label">0 / 0</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span id="progress-pct" style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--indigo);">0%</span>
+          <button id="pause-btn" onclick="togglePause()" style="display:none;padding:6px 16px;font-size:12.5px;font-family:'Inter',sans-serif;font-weight:600;border:1.5px solid #f59e0b;background:#fffbeb;color:#b45309;border-radius:6px;cursor:pointer;white-space:nowrap;">
+            ⏸️ Pause
+          </button>
+          <button id="stop-btn" onclick="stopSending()" style="display:none;padding:6px 16px;font-size:12.5px;font-family:'Inter',sans-serif;font-weight:600;border:1.5px solid #c62828;background:#ffebee;color:#c62828;border-radius:6px;cursor:pointer;white-space:nowrap;">
+            ⛔ Stop
+          </button>
+        </div>
+      </div>
+      <div class="zoho-card-body">
+        <!-- Progress bar -->
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+        <!-- Live logs -->
+        <div class="log-label">📋 Live Logs</div>
+        <div class="log-box" id="log-box"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <div id="toast"></div>
+  <script src="config.js"></script>
+  <script src="sender.js"></script>
+</body>
+</html>

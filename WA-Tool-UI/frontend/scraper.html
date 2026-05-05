@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WA Chat Scraper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css"/>
+  <link rel="stylesheet" href="scraper.css"/>
+</head>
+
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="app-logo">
+      <div class="app-logo-icon">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M8 1C4.13 1 1 4.13 1 8s3.13 7 7 7 7-3.13 7-7-3.13-7-7-7zm0 2.5c1.04 0 1.88.84 1.88 1.88S9.04 7.26 8 7.26s-1.88-.84-1.88-1.88S6.96 3.5 8 3.5zm0 9.8c-1.75 0-3.29-.9-4.2-2.26.02-1.39 2.8-2.15 4.2-2.15 1.4 0 4.18.76 4.2 2.15C11.29 12.4 9.75 13.3 8 13.3z" fill="white"/>
+        </svg>
+      </div>
+      <span class="app-name">WA Tool</span>
+    </div>
+    <div class="topbar-divider"></div>
+    <nav class="topbar-nav">
+      <a class="topbar-link" href="dashboard.html">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="5" height="5" rx="1" fill="currentColor"/><rect x="8" y="1" width="5" height="5" rx="1" fill="currentColor" opacity=".5"/><rect x="1" y="8" width="5" height="5" rx="1" fill="currentColor" opacity=".5"/><rect x="8" y="8" width="5" height="5" rx="1" fill="currentColor"/></svg>
+        History
+      </a>
+      <a class="topbar-link" href="builder.html">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 10.5L5 4l3 5 2-3 2 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Excel Builder
+      </a>
+      <a class="topbar-link" href="sender.html">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h8M7 4l3 3-3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Sender Tool
+      </a>
+      <a class="topbar-link active" href="scraper.html">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M7 4v3l2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Scraper
+      </a>
+      <a class="topbar-link" href="whatsapp_chat.html">
+  <svg width="14" height="14" viewBox="0 0 14 14">
+    <path d="M2 2h10v7H5l-3 3V2z" stroke="currentColor" stroke-width="1.4" fill="none"/>
+  </svg>
+  Chat
+</a>
+    </nav>
+  </div>
+  <div class="topbar-right">
+    <div id="scraper-status-chip" class="topbar-file-chip">Ready</div>
+  </div>
+</div>
+
+<!-- BANNER -->
+<div class="page-banner">
+  <div class="page-banner-inner">
+    <div class="page-banner-text">
+      <div class="page-banner-title">🔍 WhatsApp Chat Scraper</div>
+      <div class="page-banner-sub">Scrape and view chats in WhatsApp style</div>
+    </div>
+  </div>
+</div>
+
+<main>
+
+  <div class="wa-container">
+
+    <!-- HEADER -->
+    <div class="wa-header">
+      <div>
+        <div class="wa-title">Chat Viewer</div>
+        <div class="wa-sub">Live WhatsApp View</div>
+      </div>
+      <button class="scrape-btn" onclick="startScrape()">🔄 Scrape</button>
+    </div>
+
+    <!-- INPUT -->
+    <div class="wa-inputs">
+      <input id="sender" placeholder="Sender Number (e.g. 919876543210)"/>
+      <input id="receiver" placeholder="Receiver Number (e.g. 919876543210)"/>
+    </div>
+
+    <!-- CHAT -->
+    <div id="chat-box" class="wa-chat"></div>
+
+    <!-- STATUS -->
+    <div id="status-box" class="status-box"></div>
+
+  </div>
+
+</main>
+
+<div id="toast"></div>
+<script src="config.js"></script>
+<script src="scraper.js"></script>
+
+</body>
+</html>

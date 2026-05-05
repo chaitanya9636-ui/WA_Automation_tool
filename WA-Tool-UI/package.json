@@ -1,0 +1,40 @@
+{
+  "name": "wa-tool-desktop",
+  "version": "2.0.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^30.0.0",
+    "electron-builder": "^24.0.0"
+  },
+  "build": {
+    "appId": "com.watool.app",
+    "productName": "WA Tool",
+    "win": {
+      "target": "nsis",
+      "icon": "frontend/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "extraResources": [
+      {
+        "from": "local_sender.exe",
+        "to": "local_sender.exe"
+      },
+      {
+        "from": "chromedriver.exe",
+        "to": "chromedriver.exe"
+      }
+    ],
+    "files": [
+      "main.js",
+      "preload.js",
+      "frontend/**/*"
+    ]
+  }
+}

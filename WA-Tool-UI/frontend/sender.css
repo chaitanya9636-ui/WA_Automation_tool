@@ -1,0 +1,139 @@
+/* ═══════════════════════════════════════
+   SENDER TOOL — extra styles
+   (inherits dashboard.css)
+   ═══════════════════════════════════════ */
+
+/* Expander header clickable */
+.expander-header { cursor: pointer; user-select: none; }
+.expander-header:hover { opacity: 0.92; }
+.expander-body { border-top: 1px solid var(--border); }
+
+/* Info table inside expander */
+.info-table thead th { background: #f5f7fa; }
+
+/* Dropzone */
+.dropzone {
+  border: 2px dashed var(--border2);
+  border-radius: var(--r-lg);
+  padding: 40px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.16s;
+  background: #fafbfc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--t3);
+}
+.dropzone:hover, .dropzone.over {
+  border-color: var(--teal);
+  background: var(--teal-lt);
+  color: var(--teal-dk);
+}
+.dz-title { font-size: 14px; font-weight: 600; color: var(--t2); }
+.dz-sub   { font-size: 12px; color: var(--t4); }
+.dz-browse-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 20px;
+  background: var(--teal);
+  color: #fff;
+  border-radius: var(--r-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s;
+}
+.dz-browse-btn:hover { background: var(--teal-dk); }
+
+/* Profile banners */
+.profile-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: var(--r-sm);
+  font-size: 12.5px;
+  font-weight: 500;
+  margin-top: 12px;
+}
+.profile-banner.ok   { background: var(--green-lt); color: var(--green); border: 1px solid var(--green-bd); }
+.profile-banner.warn { background: var(--amber-lt); color: var(--amber); border: 1px solid #ffe082; }
+
+/* Progress bar */
+.progress-track {
+  width: 100%;
+  height: 10px;
+  background: var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--teal), var(--blue));
+  border-radius: 99px;
+  transition: width 0.4s ease;
+}
+
+/* Live log box */
+.log-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--t2);
+  margin-bottom: 6px;
+}
+.log-box {
+  background: #1a1f36;
+  border-radius: var(--r);
+  padding: 14px 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #c8d0e0;
+  min-height: 200px;
+  max-height: 340px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.log-box::-webkit-scrollbar { width: 4px; }
+.log-box::-webkit-scrollbar-thumb { background: #3d4461; border-radius: 99px; }
+
+/* log line colors */
+.log-ok     { color: #69db7c; }
+.log-err    { color: #ff6b6b; }
+.log-warn   { color: #ffd43b; }
+.log-info   { color: #74c0fc; }
+.log-muted  { color: #697386; }
+
+/* Send button disabled */
+#send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Show more button in table */
+.show-more-btn {
+  background: none;
+  border: none;
+  color: var(--blue);
+  cursor: pointer;
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-left: 8px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-decoration: underline;
+  transition: all 0.1s;
+}
+.show-more-btn:hover {
+  background: var(--blue-lt);
+  color: var(--blue-dk);
+}
+
+/* Topbar sender link special style */
+.topbar-link.sender-link {
+  background: rgba(0,137,123,0.25);
+  color: #fff;
+}

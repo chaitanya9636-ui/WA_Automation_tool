@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WA History</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css"/>
+  <style>
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── DATE FILTER ── */
+    .date-filter-row {
+      display: flex; align-items: center; gap: 12px;
+      flex-wrap: wrap; padding-top: 14px; border-top: 1px solid var(--border);
+    }
+    .date-filter-row label { font-size:12px; font-weight:600; color:var(--t2); white-space:nowrap; }
+    #date-mode-select {
+      height:34px; padding:0 28px 0 10px; border:1.5px solid var(--border2);
+      border-radius:var(--r-sm); font-family:'Inter',sans-serif; font-size:13px;
+      font-weight:600; color:var(--blue); background:var(--blue-lt); cursor:pointer;
+      outline:none; appearance:none; min-width:120px;
+      background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%231565c0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat:no-repeat; background-position:right 10px center; transition:all 0.14s;
+    }
+    #date-mode-select:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(21,101,192,0.1); }
+    .date-picker-panel { display:flex; align-items:center; gap:8px; }
+    .date-picker-panel input {
+      height:34px; padding:0 10px; border:1.5px solid var(--border);
+      border-radius:var(--r-sm); font-family:'Inter',sans-serif; font-size:13px;
+      color:var(--t1); outline:none; background:#fff; cursor:pointer; transition:all 0.14s;
+    }
+    .date-picker-panel input:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(21,101,192,0.1); }
+    .date-picker-panel input[type="week"]  { min-width:160px; }
+    .date-picker-panel input[type="month"] { min-width:140px; }
+    .date-picker-panel input[type="date"]  { min-width:150px; }
+    #date-label {
+      font-size:12px; font-weight:500; color:var(--t3); padding:4px 10px;
+      background:var(--blue-lt); border-radius:var(--r-sm); white-space:nowrap;
+    }
+
+    /* ── FILE TYPE FILTER ── */
+    .file-filter-row {
+      display: flex; align-items: center; gap: 12px;
+      flex-wrap: wrap; padding-top: 14px; border-top: 1px solid var(--border);
+    }
+    .file-filter-row label { font-size:12px; font-weight:600; color:var(--t2); white-space:nowrap; }
+    #sel-file-type {
+      height: 36px; padding: 0 32px 0 12px;
+      border: 1.5px solid var(--teal);
+      border-radius: var(--r-sm);
+      font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600;
+      color: var(--teal-dk); background-color: var(--teal-lt);
+      cursor: pointer; outline: none; appearance: none; min-width: 220px;
+      background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2300695c' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 10px center;
+      transition: all 0.14s;
+    }
+    #sel-file-type:focus { border-color:var(--teal-dk); box-shadow:0 0 0 3px rgba(0,137,123,0.15); }
+    #sel-file-type:hover { background-color:#b2dfdb44; }
+
+    .file-filter-info {
+      font-size: 11.5px; color: var(--t3); font-style: italic;
+    }
+
+    /* ── CUSTOM COLUMN HEADER STYLE ── */
+    thead th.th-custom {
+      background: #e8f5e9;
+      color: var(--green);
+      border-bottom-color: var(--green-bd);
+    }
+    thead th.th-custom .sa { color: var(--green); }
+    thead th.sorted { background:var(--blue-lt); color:var(--blue); }
+    thead th.sorted .sa { color:var(--blue); }
+
+    /* ── CUSTOM COLUMN CELLS ── */
+    td.td-custom { color: var(--t1); font-weight: 500; }
+    td.td-empty  { color: var(--t4); font-size: 12px; }
+
+    /* ── COL BADGE ── */
+    .col-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11.5px; font-weight: 600;
+      color: var(--teal-dk); background: var(--teal-lt);
+      border: 1px solid #b2dfdb; border-radius: 4px; padding: 2px 9px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="app-logo">
+        <div class="app-logo-icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M8 1C4.13 1 1 4.13 1 8s3.13 7 7 7 7-3.13 7-7-3.13-7-7-7zm0 2.5c1.04 0 1.88.84 1.88 1.88S9.04 7.26 8 7.26s-1.88-.84-1.88-1.88S6.96 3.5 8 3.5zm0 9.8c-1.75 0-3.29-.9-4.2-2.26.02-1.39 2.8-2.15 4.2-2.15 1.4 0 4.18.76 4.2 2.15C11.29 12.4 9.75 13.3 8 13.3z" fill="white"/>
+          </svg>
+        </div>
+        <span class="app-name">WA Tool</span>
+      </div>
+      <div class="topbar-divider"></div>
+      <nav class="topbar-nav">
+        <a class="topbar-link active" href="dashboard.html">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="5" height="5" rx="1" fill="currentColor"/><rect x="8" y="1" width="5" height="5" rx="1" fill="currentColor" opacity=".5"/><rect x="1" y="8" width="5" height="5" rx="1" fill="currentColor" opacity=".5"/><rect x="8" y="8" width="5" height="5" rx="1" fill="currentColor"/></svg>
+          History
+        </a>
+        <a class="topbar-link" href="builder.html">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 10.5L5 4l3 5 2-3 2 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Excel Builder
+        </a>
+        <a class="topbar-link" href="sender.html">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h8M7 4l3 3-3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Sender Tool
+        </a>
+        <!-- <a class="topbar-link" href="scraper.html">
+  <svg width="14" height="14" viewBox="0 0 14 14">
+    <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/>
+    <path d="M7 4v3l2 2" stroke="currentColor" stroke-width="1.5"/>
+  </svg>
+  Scraper
+</a> -->
+<a class="topbar-link" href="whatsapp_chat.html">
+  <svg width="14" height="14" viewBox="0 0 14 14">
+    <path d="M2 2h10v7H5l-3 3V2z" stroke="currentColor" stroke-width="1.4" fill="none"/>
+  </svg>
+  Chat
+</a>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <div id="header-meta" class="topbar-file-chip">—</div>
+    </div>
+  </div>
+
+  <!-- BANNER -->
+  <div class="page-banner">
+    <div class="page-banner-inner">
+      <div class="page-banner-text">
+        <div class="page-banner-title">Message History</div>
+        <div class="page-banner-sub">Track, filter and export all your WhatsApp sends</div>
+      </div>
+    </div>
+  </div>
+
+  <main>
+
+    <!-- STAT CARDS -->
+    <div class="stat-grid" style="grid-template-columns:repeat(6,1fr);">
+      <div class="stat-card sc-indigo">
+        <div class="sc-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 17V7l7-4 7 4v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="7" y="11" width="6" height="6" rx="0.5" stroke="currentColor" stroke-width="1.6"/></svg></div>
+        <div class="sc-body"><div class="sc-label">Total Sent</div><div class="sc-value" id="s-total">—</div></div>
+      </div>
+      <div class="stat-card sc-green">
+        <div class="sc-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.6"/><path d="M6.5 10.5l2.5 2.5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="sc-body"><div class="sc-label">Delivered</div><div class="sc-value" id="s-sent">—</div></div>
+      </div>
+      <div class="stat-card sc-red">
+        <div class="sc-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.6"/><path d="M10 6v5M10 13.5v.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+        <div class="sc-body"><div class="sc-label">Failed</div><div class="sc-value" id="s-failed">—</div></div>
+      </div>
+      <div class="stat-card sc-amber">
+        <div class="sc-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 3v2M10 15v2M3 10H1M19 10h-2M5.05 5.05L3.64 3.64M16.36 16.36l-1.41-1.41M5.05 14.95l-1.41 1.41M16.36 3.64l-1.41 1.41" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="10" r="3.5" stroke="currentColor" stroke-width="1.6"/></svg></div>
+        <div class="sc-body"><div class="sc-label">Skipped</div><div class="sc-value" id="s-skipped" style="color:var(--amber);">—</div></div>
+      </div>
+      <div class="stat-card sc-orange">
+        <div class="sc-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 17v-2a4 4 0 014-4h4a4 4 0 014 4v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="7" r="3.5" stroke="currentColor" stroke-width="1.6"/></svg></div>
+        <div class="sc-body"><div class="sc-label">Senders</div><div class="sc-value" id="s-senders">—</div></div>
+      </div>
+      <div class="stat-card sc-teal">
+        <div class="sc-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 17v-1a4 4 0 014-4h6a4 4 0 014 4v1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="7" r="3.5" stroke="currentColor" stroke-width="1.6"/><path d="M16 9.5a2.5 2.5 0 000-5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+        <div class="sc-body"><div class="sc-label">Receivers</div><div class="sc-value" id="s-receivers">—</div></div>
+      </div>
+    </div>
+
+    <!-- FILTER CARD -->
+    <div class="zoho-card">
+      <div class="zoho-card-header blue">
+        <div class="zch-left">
+          <div class="zch-icon">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M4 8h8M6 12h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <span class="zch-title">Filters</span>
+        </div>
+      </div>
+      <div class="zoho-card-body">
+
+        <!-- ROW 1: View mode + sender/receiver dropdowns -->
+        <div class="filter-row">
+          <div class="filter-group fg-grow">
+            <label class="fg-label">View Mode</label>
+            <div class="view-tabs">
+              <button class="view-tab active" onclick="setHistoryMode('all',this)">All Messages</button>
+              <button class="view-tab" onclick="setHistoryMode('sender',this)">By Sender</button>
+              <button class="view-tab" onclick="setHistoryMode('receiver',this)">By Receiver</button>
+              <button class="view-tab" onclick="setHistoryMode('conversation',this)">Conversation</button>
+            </div>
+          </div>
+          <div class="filter-group" id="fg-sender" style="display:none">
+            <label class="fg-label">Sender Number</label>
+            <select id="sel-sender" onchange="onSenderChange()"><option value="">Select sender</option></select>
+          </div>
+          <div class="filter-group" id="fg-receiver" style="display:none">
+            <label class="fg-label">Receiver Number</label>
+            <select id="sel-receiver"><option value="">Select receiver</option></select>
+          </div>
+          <div class="filter-group fg-btn">
+            <button class="btn-primary" onclick="fetchHistory()">Fetch Results →</button>
+          </div>
+        </div>
+
+        <!-- ROW 2: File type filter — shown only when 2+ file types detected -->
+        <div class="file-filter-row" id="file-filter-wrap" style="display:none;">
+          <label>📄 Excel File</label>
+          <select id="sel-file-type" onchange="onFileFilterChange()">
+            <option value="__all__">📂 All Files</option>
+          </select>
+          <span class="file-filter-info">Columns update automatically based on selected file type</span>
+        </div>
+
+        <!-- ROW 3: Date filter -->
+        <div class="date-filter-row">
+          <label>📅 Date Filter</label>
+          <select id="date-mode-select" onchange="onDateModeChange()">
+            <option value="all">All Time</option>
+            <option value="daily" selected>Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select>
+          <div class="date-picker-panel" id="daily-panel">
+            <input type="date" id="daily-input" onchange="applyDateFilter()"/>
+          </div>
+          <div class="date-picker-panel" id="weekly-panel" style="display:none;">
+            <input type="week" id="weekly-input" onchange="applyDateFilter()"/>
+          </div>
+          <div class="date-picker-panel" id="monthly-panel" style="display:none;">
+            <input type="month" id="monthly-input" onchange="applyDateFilter()"/>
+          </div>
+          <span id="date-label"></span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SEARCH BAR -->
+    <div class="search-outer">
+      <div class="search-inner">
+        <svg class="search-ico" width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input type="text" id="h-search"
+          placeholder="Search across all columns — name, number, brand, year, any custom field..."
+          oninput="renderHistoryTable()"/>
+      </div>
+    </div>
+
+    <!-- TABLE CARD -->
+    <div class="zoho-card">
+      <div class="zoho-card-header teal">
+        <div class="zch-left">
+          <div class="zch-icon">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="1.5" width="13" height="13" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 5.5h13M5.5 5.5v9" stroke="currentColor" stroke-width="1.4"/></svg>
+          </div>
+          <span class="zch-title">Messages</span>
+          <span class="row-badge" id="h-row-count">0 rows</span>
+          <span class="col-badge" id="col-badge" style="display:none;">
+            <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><rect x=".5" y=".5" width="4" height="4" rx=".5" fill="currentColor" opacity=".5"/><rect x="6.5" y=".5" width="4" height="4" rx=".5" fill="currentColor"/><rect x=".5" y="6.5" width="4" height="4" rx=".5" fill="currentColor"/><rect x="6.5" y="6.5" width="4" height="4" rx=".5" fill="currentColor" opacity=".5"/></svg>
+            <span id="col-badge-text"></span>
+          </span>
+        </div>
+        <div class="zch-actions">
+          <button class="btn-outline btn-sm" onclick="exportHistoryCSV()">⬇ Export CSV</button>
+        </div>
+      </div>
+      <div class="table-outer">
+        <table class="zoho-table">
+          <!-- thead rendered dynamically by renderTableHeaders() in dashboard.js -->
+          <thead id="h-tbl-head"></thead>
+          <tbody id="h-tbl-body">
+            <tr><td colspan="6"><div class="empty-state">Click <strong>Fetch Results</strong> to load data</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <div id="toast"></div>
+  <script src="config.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

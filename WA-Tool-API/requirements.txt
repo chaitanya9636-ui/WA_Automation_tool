@@ -1,0 +1,50 @@
+fastapi
+uvicorn[standard]
+pymongo
+pandas
+openpyxl
+groq
+python-multipart
+python-dotenv
+pymysql 
+mysql-connector-python 
+bcrypt 
+pyjwt
+selenium
+
+
+
+# uvicorn main:app --reload --port 8980
+
+# python -m http.server 7890
+
+
+# http://localhost:7890/dashboard.html
+
+# http://localhost:7890/dashboard.html
+
+# INSERT INTO users (username, password) VALUES
+# ('admin', 'admin123'),
+# ('john', 'john123'),
+# ('merlin', 'merlin123'),
+# ('test', 'test123'),
+# ('developer', 'dev123');
+
+
+
+
+# uvicorn main:app --port 8980
+
+# python -m http.server 7890
+
+
+# cloudflared tunnel --url http://localhost:8980
+# npm install
+# npm run build
+
+
+
+
+# uvicorn main:app --host 127.0.0.1 --port 8980
+
+# pip install flask flask-cors selenium pandas openpyxl requests

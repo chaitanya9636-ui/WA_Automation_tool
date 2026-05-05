@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WA Tool — Manual Chat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css" />
+  <style>
+    :root {
+      --primary: #25d366;
+      --primary-dk: #128c7e;
+      --bg: #f0f2f5;
+      --card: #ffffff;
+      --border: #e9edef;
+      --t1: #111b21;
+      --t2: #3b4a54;
+      --t3: #667781;
+      --t4: #aebac1;
+      --sh: 0 1px 3px rgba(11, 20, 26, .08);
+      --r-lg: 12px;
+      --r-md: 8px;
+      --red: #ea0038;
+      --drawer-w: 280px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      background: var(--bg);
+      font-family: 'Inter', sans-serif;
+      color: var(--t1);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    /* Override dashboard.css constraints to achieve full-page layout */
+    main {
+      flex: 1 !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      gap: 0 !important;
+    }
+
+    .topbar { flex-shrink: 0 !important; }
+
+    /* ── TOPBAR stays fixed ─────────────────────────────── */
+    .topbar { flex-shrink: 0; }
+
+    /* ── MAIN = everything below topbar ────────────────── */
+    main {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    /* ── FULL-PAGE WEBVIEW PANEL ────────────────────────── */
+    .webview-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      min-height: 0;
+    }
+
+    /* Dark header bar */
+    .webview-header {
+      background: #111b21;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      gap: 12px;
+    }
+
+    .webview-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Profile toggle button */
+    .btn-profiles {
+      padding: 6px 14px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 6px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.18s;
+      white-space: nowrap;
+    }
+    .btn-profiles:hover { background: rgba(255,255,255,0.18); }
+
+    .webview-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fdfdfd;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .webview-sub { font-size: 11.5px; color: rgba(255,255,255,0.55); margin-top: 2px; }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn-close-session {
+      padding: 6px 14px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 6px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-close-session:hover { background: #ea0038; border-color: #ea0038; }
+
+    /* Receiver bar */
+    .receiver-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    .receiver-label { font-size: 13px; font-weight: 600; color: var(--t2); white-space: nowrap; }
+
+    .receiver-input {
+      flex: 1;
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--t1);
+      background: #f0f2f5;
+      outline: none;
+      transition: all 0.2s;
+      max-width: 340px;
+    }
+
+    .receiver-input:focus {
+      background: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37,211,102,0.1);
+    }
+
+    .btn-go {
+      padding: 9px 18px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s;
+    }
+    .btn-go:hover { background: var(--primary-dk); }
+
+    /* Webview container — FULL remaining height */
+    .webview-wrap {
+      flex: 1;
+      position: relative;
+      background: #e5ddd5;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    webview {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: none;
+    }
+
+    /* Placeholder */
+    .wv-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 40px;
+      text-align: center;
+      background: #e5ddd5;
+    }
+
+    .wv-placeholder-icon {
+      width: 90px; height: 90px;
+      background: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .wv-placeholder-title { font-size: 19px; font-weight: 700; color: var(--t2); }
+    .wv-placeholder-sub { font-size: 13.5px; color: var(--t3); line-height: 1.65; max-width: 380px; }
+
+    /* Loading overlay */
+    .wv-loading {
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.94);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      z-index: 10;
+    }
+
+    .wv-loading-text { font-size: 14px; color: var(--t3); font-weight: 600; }
+
+    /* Status bar */
+    .status-bar {
+      padding: 7px 16px;
+      font-size: 12px;
+      font-weight: 500;
+      border-top: 1px solid var(--border);
+      color: var(--t3);
+      background: #fff;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .status-bar::before {
+      content: "";
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+    .status-bar.ok   { color: #008069; background: #e7fffa; }
+    .status-bar.err  { color: #ea0038; background: #fff1f2; }
+    .status-bar.warn { color: #9c6e12; background: #fffcf0; }
+
+    /* ── PROFILE DRAWER (slides in from left) ───────────── */
+    .drawer-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.38);
+      z-index: 500;
+      backdrop-filter: blur(2px);
+    }
+    .drawer-overlay.open { display: block; }
+
+    .profile-drawer {
+      position: fixed;
+      top: 0; bottom: 0;
+      left: calc(-1 * var(--drawer-w) - 20px);
+      width: var(--drawer-w);
+      background: #fff;
+      z-index: 600;
+      box-shadow: 4px 0 24px rgba(0,0,0,0.18);
+      display: flex;
+      flex-direction: column;
+      transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .profile-drawer.open { left: 0; }
+
+    .drawer-header {
+      padding: 18px 16px 14px;
+      background: #111b21;
+      flex-shrink: 0;
+    }
+    .drawer-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .drawer-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .drawer-close {
+      background: rgba(255,255,255,0.12);
+      border: none;
+      color: rgba(255,255,255,0.8);
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: background 0.18s;
+    }
+    .drawer-close:hover { background: #ea0038; color: #fff; }
+
+    /* Add number input inside drawer */
+    .add-number-row {
+      display: flex;
+      gap: 6px;
+    }
+    .add-number-input {
+      flex: 1;
+      height: 34px;
+      padding: 0 10px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: #fff;
+      outline: none;
+      min-width: 0;
+    }
+    .add-number-input::placeholder { color: rgba(255,255,255,0.45); }
+    .add-number-input:focus { border-color: var(--primary); }
+    .btn-add-number {
+      height: 34px;
+      padding: 0 12px;
+      background: var(--primary);
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s;
+    }
+    .btn-add-number:hover { background: var(--primary-dk); }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+    .drawer-body::-webkit-scrollbar { width: 4px; }
+    .drawer-body::-webkit-scrollbar-thumb { background: #ced0d1; border-radius: 10px; }
+
+    .profile-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .profile-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--r-md);
+      cursor: pointer;
+      transition: all 0.18s;
+      background: transparent;
+    }
+    .profile-item:hover { background: #f5f6f6; }
+    .profile-item.active { background: #effff3; }
+
+    .profile-avatar {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, #25d366, #128c7e);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .profile-info { flex: 1; min-width: 0; }
+    .profile-number { font-size: 13.5px; font-weight: 600; color: var(--t1); }
+    .profile-hint { font-size: 11.5px; color: var(--t3); margin-top: 1px; }
+
+    .status-dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: #d1d7db;
+      flex-shrink: 0;
+      transition: background 0.3s;
+    }
+    .status-dot.online { background: #25d366; box-shadow: 0 0 6px rgba(37,211,102,0.4); }
+    .status-dot.loading-dot { background: #f59e0b; animation: pulse 1s infinite; }
+
+    @keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:0.4 } }
+
+    .no-profiles {
+      text-align: center;
+      padding: 36px 12px;
+      color: var(--t3);
+      font-size: 12.5px;
+      line-height: 1.7;
+    }
+
+    /* ── BUTTONS ─────────────────────────────────────────── */
+    .btn-unread {
+      padding: 6px 14px;
+      background: var(--primary);
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .btn-unread:hover { background: var(--primary-dk); }
+
+    /* ── SPINNER ─────────────────────────────────────────── */
+    .spinner {
+      width: 32px; height: 32px;
+      border: 3px solid #e2e8f0;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── TOAST ───────────────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 11px 22px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      z-index: 9999;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      display: none;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* ── ELECTRON NOTICE ─────────────────────────────────── */
+    .electron-notice {
+      display: none;
+      background: #fff8e1;
+      border: 1px solid #ffe082;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 12.5px;
+      color: #7c5800;
+      margin-top: 8px;
+    }
+
+    /* ── AI FAB ──────────────────────────────────────────── */
+    #ai-fab {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 22px;
+      background: #111b21;
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+      transition: all 0.3s cubic-bezier(0.175,0.885,0.32,1.275);
+    }
+    #ai-fab:hover { transform: scale(1.05) translateY(-2px); box-shadow: 0 12px 32px rgba(0,0,0,0.3); }
+    #ai-fab .fab-icon { font-size: 17px; color: var(--primary); }
+    #ai-fab .fab-dot {
+      width: 8px; height: 8px;
+      background: #25d366;
+      border-radius: 50%;
+      position: absolute; top: 9px; right: 16px;
+      border: 2px solid #111b21;
+    }
+
+    /* ── AI OVERLAY + PANEL ──────────────────────────────── */
+    #ai-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.3);
+      z-index: 1050;
+      backdrop-filter: blur(2px);
+    }
+    #ai-overlay.open { display: block; }
+
+    #ai-panel {
+      position: fixed;
+      top: 0; bottom: 0;
+      right: -440px;
+      width: 420px;
+      background: #fff;
+      box-shadow: -8px 0 40px rgba(0,0,0,0.18);
+      z-index: 1100;
+      display: flex;
+      flex-direction: column;
+      transition: right 0.38s cubic-bezier(0.4,0,0.2,1);
+      font-family: 'Inter', sans-serif;
+    }
+    #ai-panel.open { right: 0; }
+
+    .ai-panel-header {
+      padding: 18px 20px;
+      background: #111b21;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .ai-panel-title { display: flex; align-items: center; gap: 12px; color: #fff; }
+    .ai-logo {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg,#25d366,#128c7e);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .ai-panel-title > div > div:first-child { font-size: 15px; font-weight: 700; }
+    .ai-panel-close {
+      background: rgba(255,255,255,0.12);
+      border: none;
+      color: rgba(255,255,255,0.8);
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: all 0.2s;
+    }
+    .ai-panel-close:hover { background: #ea0038; color: #fff; }
+
+    .ai-context-bar {
+      padding: 8px 16px;
+      background: #e8f5e9;
+      border-bottom: 1px solid #c8e6c9;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1b5e20;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .ai-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 14px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      scroll-behavior: smooth;
+    }
+    .ai-messages::-webkit-scrollbar { width: 4px; }
+    .ai-messages::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 10px; }
+
+    .ai-msg { display: flex; flex-direction: column; max-width: 88%; }
+    .ai-msg.bot { align-self: flex-start; }
+    .ai-msg.user { align-self: flex-end; align-items: flex-end; }
+
+    .ai-bubble {
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #1e293b;
+      word-break: break-word;
+    }
+    .ai-msg.bot .ai-bubble { background: #f1f5f9; border-bottom-left-radius: 4px; }
+    .ai-msg.user .ai-bubble { background: #dcfce7; border-bottom-right-radius: 4px; color: #14532d; }
+
+    .ai-msg-time { font-size: 10.5px; color: #94a3b8; margin-top: 4px; padding: 0 4px; }
+
+    .ai-thinking-bubble {
+      background: #f1f5f9;
+      border-radius: 16px;
+      border-bottom-left-radius: 4px;
+      padding: 12px 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .ai-thinking-bubble span {
+      width: 7px; height: 7px;
+      background: #94a3b8;
+      border-radius: 50%;
+      animation: dotPulse 1.2s ease-in-out infinite;
+    }
+    .ai-thinking-bubble span:nth-child(2) { animation-delay: 0.2s; }
+    .ai-thinking-bubble span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes dotPulse { 0%,80%,100%{transform:scale(0.6);opacity:0.4} 40%{transform:scale(1);opacity:1} }
+
+    .ai-suggestions {
+      padding: 8px 14px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      border-top: 1px solid #f1f5f9;
+      flex-shrink: 0;
+    }
+    .ai-chip {
+      padding: 6px 12px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.18s;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'Inter', sans-serif;
+    }
+    .ai-chip:hover { background: #dcfce7; border-color: #25d366; color: #15803d; }
+
+    .ai-input-area {
+      padding: 10px 12px;
+      border-top: 1px solid #e2e8f0;
+      background: #fff;
+      display: flex;
+      align-items: flex-end;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+    .ai-input {
+      flex: 1;
+      padding: 9px 13px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 22px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13.5px;
+      color: #1e293b;
+      background: #f8fafc;
+      outline: none;
+      resize: none;
+      max-height: 120px;
+      overflow-y: auto;
+      line-height: 1.45;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .ai-input:focus { border-color: #25d366; background: #fff; box-shadow: 0 0 0 3px rgba(37,211,102,0.1); }
+    .ai-input::placeholder { color: #94a3b8; }
+    .ai-send-btn {
+      width: 36px; height: 36px;
+      background: #25d366;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s;
+      box-shadow: 0 2px 8px rgba(37,211,102,0.35);
+    }
+    .ai-send-btn:hover { background: #128c7e; transform: scale(1.08); }
+
+    /* ── UNREAD OVERLAY ──────────────────────────────────── */
+    #unread-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 5000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+      padding: 20px;
+    }
+    #unread-overlay.show { display: flex; }
+
+    #unread-popup {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 32px 64px rgba(0,0,0,0.3);
+      width: 780px;
+      max-width: 95vw;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: popupIn 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes popupIn { from{transform:scale(0.92) translateY(12px);opacity:0} to{transform:scale(1) translateY(0);opacity:1} }
+
+    .unread-popup-header {
+      background: #111b21;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .unread-popup-title { font-size: 17px; font-weight: 700; color: #fff; }
+    .unread-popup-sub { font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 4px; }
+    .unread-popup-close {
+      background: rgba(255,255,255,0.12);
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .unread-popup-close:hover { background: #ea0038; }
+
+    .unread-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 40px;
+      gap: 12px;
+      text-align: center;
+    }
+    .unread-state-icon { font-size: 42px; }
+    .unread-state-title { font-size: 16px; font-weight: 700; color: var(--t1); }
+    .unread-state-sub { font-size: 13px; color: var(--t3); line-height: 1.6; }
+
+    .unread-table-wrap { overflow-y: auto; flex: 1; }
+    .unread-table-wrap::-webkit-scrollbar { width: 6px; }
+    .unread-table-wrap::-webkit-scrollbar-thumb { background: #ced0d1; border-radius: 10px; }
+
+    .unread-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .unread-table thead { position: sticky; top: 0; z-index: 2; }
+    .unread-table thead tr { background: #f8fafc; border-bottom: 2px solid #e2e8f0; }
+    .unread-table th { padding: 11px 16px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; text-align: left; white-space: nowrap; }
+    .unread-table td { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    .unread-table tbody tr:last-child td { border-bottom: none; }
+
+    .td-contact { display: flex; align-items: center; gap: 10px; }
+    .contact-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg,#25d366,#128c7e); color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .td-message { max-width: 220px; color: var(--t3); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .td-time { font-size: 12px; color: var(--t3); white-space: nowrap; }
+    .unread-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; background: #25d366; color: #fff; border-radius: 11px; font-size: 11px; font-weight: 700; }
+
+    .unread-popup-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .unread-footer-info { font-size: 11px; color: var(--t3); }
+    .btn-refresh { padding: 7px 16px; background: #fff; border: 1.5px solid var(--border); border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--t2); cursor: pointer; transition: all 0.2s; }
+    .btn-refresh:hover { border-color: var(--primary); color: var(--primary-dk); background: #f0fdf4; }
+
+    /* ── AI REPHRASER (NEW) ─────────────────────────────── */
+    #ai-rephraser-section {
+      display: none;
+      padding: 14px 18px;
+      border-top: 2px solid #e2e8f0;
+      background: #f8fafc;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #ai-rephraser-section.show {
+      display: flex;
+    }
+
+    .rephrase-input-wrap {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    #rephrase-input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      color: #1e293b;
+      background: #fff;
+      outline: none;
+      resize: none;
+      max-height: 100px;
+      overflow-y: auto;
+      line-height: 1.4;
+      transition: border-color 0.2s;
+    }
+
+    #rephrase-input:focus {
+      border-color: #25d366;
+      box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.1);
+    }
+
+    #rephrase-input::placeholder {
+      color: #94a3b8;
+    }
+
+    .rephrase-btn {
+      padding: 8px 16px;
+      background: #25d366;
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .rephrase-btn:hover {
+      background: #128c7e;
+      transform: translateY(-1px);
+    }
+
+    .rephrase-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .rephrase-suggestions {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .rephrase-suggestion-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .rephrase-suggestion-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .rephrase-chip {
+      padding: 8px 13px;
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.18s;
+      max-width: 300px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .rephrase-chip:hover {
+      background: #dcfce7;
+      border-color: #25d366;
+      color: #15803d;
+      box-shadow: 0 2px 6px rgba(37, 211, 102, 0.15);
+    }
+
+    .rephrase-chip.loading {
+      opacity: 0.6;
+      cursor: wait;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 0.8; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="app-logo">
+        <div class="app-logo-icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M8 1C4.13 1 1 4.13 1 8s3.13 7 7 7 7-3.13 7-7-3.13-7-7-7zm0 2.5c1.04 0 1.88.84 1.88 1.88S9.04 7.26 8 7.26s-1.88-.84-1.88-1.88S6.96 3.5 8 3.5zm0 9.8c-1.75 0-3.29-.9-4.2-2.26.02-1.39 2.8-2.15 4.2-2.15 1.4 0 4.18.76 4.2 2.15C11.29 12.4 9.75 13.3 8 13.3z" fill="white" />
+          </svg>
+        </div>
+        <span class="app-name">WA Tool</span>
+      </div>
+      <div class="topbar-divider"></div>
+      <nav class="topbar-nav">
+        <a class="topbar-link" href="dashboard.html">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="5" height="5" rx="1" fill="currentColor"/><rect x="8" y="1" width="5" height="5" rx="1" fill="currentColor" opacity=".5"/><rect x="1" y="8" width="5" height="5" rx="1" fill="currentColor" opacity=".5"/><rect x="8" y="8" width="5" height="5" rx="1" fill="currentColor"/></svg>
+          History
+        </a>
+        <a class="topbar-link" href="builder.html">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 10.5L5 4l3 5 2-3 2 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Excel Builder
+        </a>
+        <a class="topbar-link" href="sender.html">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h8M7 4l3 3-3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Sender Tool
+        </a>
+        <!-- <a class="topbar-link" href="scraper.html">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M7 4v3l2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Scraper
+        </a> -->
+        <a class="topbar-link active" href="whatsapp_chat.html">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 2h10v7H5l-3 3V2z" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+          Chat
+        </a>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <div id="local-status-chip" class="topbar-file-chip">Checking...</div>
+    </div>
+  </div>
+
+  <!-- ── PROFILE DRAWER OVERLAY ────────────────────────── -->
+  <div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawer()"></div>
+
+  <!-- ── PROFILE DRAWER ───────────────────────────────── -->
+  <div class="profile-drawer" id="profile-drawer">
+    <div class="drawer-header">
+      <div class="drawer-header-top">
+        <div class="drawer-title">
+          <svg width="14" height="14" viewBox="0 0 15 15" fill="none">
+            <circle cx="7.5" cy="5" r="3" stroke="white" stroke-width="1.6"/>
+            <path d="M2 13c0-3.314 2.462-5 5.5-5S13 9.686 13 13" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          Saved Profiles
+        </div>
+        <button class="drawer-close" onclick="closeDrawer()">✕</button>
+      </div>
+      <!-- Add new number -->
+      <div class="add-number-row">
+        <input class="add-number-input" type="text" id="new-number-input"
+          placeholder="Add number (e.g. 919876543210)"
+          maxlength="15"
+          onkeydown="if(event.key==='Enter') loginNewNumber()"/>
+        <button class="btn-add-number" onclick="loginNewNumber()">+ Add</button>
+      </div>
+    </div>
+    <div class="drawer-body">
+      <div class="profile-list" id="profile-list">
+        <div class="no-profiles">
+          <div class="spinner" style="margin:0 auto 10px;"></div>
+          Loading profiles...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MAIN: FULL-PAGE WEBVIEW ──────────────────────── -->
+  <main>
+    <div class="webview-panel">
+
+      <!-- Dark header bar -->
+      <div class="webview-header">
+        <div class="webview-header-left">
+          <!-- Profiles toggle -->
+          <button class="btn-profiles" onclick="toggleDrawer()">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <circle cx="5" cy="4.5" r="2.5" stroke="white" stroke-width="1.4"/>
+              <path d="M1 12c0-2.761 1.79-4 4-4s4 1.239 4 4" stroke="white" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M10 7l2 2m0-2l-2 2" stroke="white" stroke-width="1.4" stroke-linecap="round"/>
+              <circle cx="11" cy="4.5" r="1.5" stroke="white" stroke-width="1.3"/>
+            </svg>
+            Profiles
+          </button>
+
+          <div>
+            <div class="webview-title" id="wv-title">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                <path d="M14 10c0 .667-.333 1.333-1 2l1 3-3-1c-.667.333-1.333.5-2 .5H4c-2 0-3-1-3-3V5c0-2 1-3 3-3h8c2 0 3 1 3 3v5z" stroke="white" stroke-width="1.3"/>
+              </svg>
+              Select a Profile
+            </div>
+            <div class="webview-sub" id="wv-sub">Click "Profiles" → choose your number</div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div id="online-badge" style="display:none;font-size:12px;color:#69db7c;font-weight:600;align-items:center;gap:6px;">
+            <span style="width:8px;height:8px;background:#25d366;border-radius:50%;display:inline-block;"></span>
+            Connected
+          </div>
+          <button class="btn-unread" id="unread-btn" onclick="openUnreadPopup()" style="display:none;">
+            📬 Unread
+          </button>
+          <button class="btn-close-session" id="close-btn" onclick="closeSession()" style="display:none;">✕ Close</button>
+        </div>
+      </div>
+
+      <!-- Receiver quick-nav bar -->
+      <div class="receiver-bar" id="receiver-bar">
+        <span class="receiver-label">📞 Go to:</span>
+        <input type="text" class="receiver-input" id="receiver-input"
+          placeholder="Receiver number (e.g. 919876543210)" maxlength="15"
+          onkeydown="if(event.key==='Enter') goToChat()"/>
+        <button class="btn-go" id="go-btn" onclick="goToChat()">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+            <path d="M2 6.5h8M7 3.5l3 3-3 3" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          Open Chat
+        </button>
+      </div>
+
+      <!-- WebView area — FULL remaining height -->
+      <div class="webview-wrap" id="webview-wrap">
+
+        <!-- Placeholder -->
+        <div class="wv-placeholder" id="wv-placeholder">
+          <div class="wv-placeholder-icon">
+            <svg width="44" height="44" viewBox="0 0 40 40" fill="none">
+              <path d="M20 4C11.163 4 4 11.163 4 20c0 2.92.747 5.667 2.06 8.062L4 36l8.188-2.032A15.93 15.93 0 0020 36c8.837 0 16-7.163 16-16S28.837 4 20 4z" fill="#25d366" opacity=".15"/>
+              <path d="M20 4C11.163 4 4 11.163 4 20c0 2.92.747 5.667 2.06 8.062L4 36l8.188-2.032A15.93 15.93 0 0020 36c8.837 0 16-7.163 16-16S28.837 4 20 4z" stroke="#25d366" stroke-width="1.5"/>
+              <path d="M14 20h12M20 14v12" stroke="#25d366" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="wv-placeholder-title">Select a Profile to Begin</div>
+          <div class="wv-placeholder-sub">
+            Click <strong>Profiles</strong> in the top-left, pick your number.<br>
+            WhatsApp Web will open <strong>full-screen right here</strong>. ✅
+          </div>
+          <div class="electron-notice" id="electron-notice">
+            ⚠️ This feature only works in the Electron app. Webview is not supported in a regular browser.
+          </div>
+        </div>
+
+        <!-- Loading overlay -->
+        <div class="wv-loading" id="wv-loading">
+          <div class="spinner"></div>
+          <div class="wv-loading-text" id="loading-text">Opening WhatsApp... please wait</div>
+        </div>
+
+        <!-- THE WEBVIEW — Electron only (injected dynamically) -->
+
+      </div>
+
+      <!-- Status bar -->
+      <div class="status-bar" id="status-bar">
+        💡 Click "Profiles" button → select your WhatsApp number
+      </div>
+
+    </div>
+  </main>
+
+  <div id="toast"></div>
+
+  <!-- ── AI FAB ─────────────────────────────────────────── -->
+  <button id="ai-fab" onclick="toggleAIPanel()">
+    <div class="fab-icon">✦</div>
+    Ask AI
+    <div class="fab-dot"></div>
+  </button>
+
+  <!-- ── AI OVERLAY ─────────────────────────────────────── -->
+  <div id="ai-overlay" onclick="closeAIPanel()"></div>
+
+  <!-- ── AI PANEL ───────────────────────────────────────── -->
+  <div id="ai-panel">
+    <div class="ai-panel-header">
+      <div class="ai-panel-title">
+        <div class="ai-logo">✦</div>
+        <div>
+          <div>WA Assistant</div>
+          <div style="font-size:11px;font-weight:400;opacity:0.7;">Powered by Claude AI</div>
+        </div>
+      </div>
+      <button class="ai-panel-close" onclick="closeAIPanel()">✕</button>
+    </div>
+
+    <div class="ai-context-bar" id="ai-context-bar">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+        <circle cx="6" cy="6" r="5" opacity=".3"/>
+        <circle cx="6" cy="6" r="2.5"/>
+      </svg>
+      <span id="ai-context-text">No profile selected — general WA Tool help</span>
+    </div>
+
+    <div class="ai-messages" id="ai-messages">
+      <div class="ai-msg bot">
+        <div class="ai-bubble">
+          👋 Hi! I'm your WA Tool assistant.<br><br>
+          I can help you with:<br>
+          • Profile &amp; session questions<br>
+          • WhatsApp sending tips<br>
+          • Tool features &amp; how-to<br>
+          • Troubleshooting issues<br><br>
+          Select a profile and ask me anything!
+        </div>
+        <div class="ai-msg-time">Just now</div>
+      </div>
+    </div>
+
+    <div class="ai-suggestions" id="ai-suggestions">
+      <div class="ai-chip" onclick="askSuggestion('Show all my unread messages')">📬 Unread messages</div>
+      <div class="ai-chip" onclick="askSuggestion('Who sent me messages?')">👥 Who messaged me?</div>
+      <div class="ai-chip" onclick="document.getElementById('ai-input').focus()">💬 Any contact last msg</div>
+      <div class="ai-chip" onclick="askSuggestion('How do I send bulk messages?')">📤 Bulk send</div>
+    </div>
+
+    <div class="ai-input-area">
+      <textarea id="ai-input" class="ai-input" placeholder="Ask anything about WA Tool..." rows="1"
+        onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendAIMessage(); }"
+        oninput="autoResize(this)"></textarea>
+      <button class="ai-send-btn" id="ai-send-btn" onclick="sendAIMessage()">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M14 8L2 2l3 6-3 6 12-6z" fill="white"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── UNREAD POPUP ───────────────────────────────────── -->
+  <div id="unread-overlay" onclick="closeUnreadPopup(event)">
+    <div id="unread-popup">
+      <div class="unread-popup-header">
+        <div>
+          <div class="unread-popup-title">📬 Unread Messages</div>
+          <div class="unread-popup-sub" id="unread-popup-sub">Scanning WhatsApp...</div>
+        </div>
+        <button class="unread-popup-close" onclick="closeUnreadPopup()">✕</button>
+      </div>
+
+      <div class="unread-state" id="unread-loading-state">
+        <div class="unread-state-icon">
+          <div class="spinner" style="width:40px;height:40px;border-width:4px;"></div>
+        </div>
+        <div class="unread-state-title">Scanning WhatsApp...</div>
+        <div class="unread-state-sub">Fetching unread messages, please wait.</div>
+      </div>
+
+      <div class="unread-state" id="unread-empty-state" style="display:none;">
+        <div class="unread-state-icon">✅</div>
+        <div class="unread-state-title">No unread messages!</div>
+        <div class="unread-state-sub">You're all caught up.</div>
+      </div>
+
+      <div class="unread-state" id="unread-error-state" style="display:none;">
+        <div class="unread-state-icon">⚠️</div>
+        <div class="unread-state-title" id="unread-error-title">Could not fetch</div>
+        <div class="unread-state-sub" id="unread-error-sub">Please select a profile and make sure WhatsApp is loaded.</div>
+      </div>
+
+      <div class="unread-table-wrap" id="unread-table-wrap" style="display:none;">
+        <table class="unread-table">
+          <thead>
+            <tr>
+              <th>Contact</th>
+              <th>Last Message</th>
+              <th>Time</th>
+              <th style="text-align:center;">Unread</th>
+              <th style="text-align:center;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="unread-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="unread-popup-footer" id="unread-footer" style="display:none;">
+        <div class="unread-footer-info" id="unread-footer-info"></div>
+        <button class="btn-refresh" onclick="refreshUnread()">🔄 Refresh</button>
+      </div>
+
+      <!-- ── AI REPHRASER SECTION (NEW) ─────────────────── -->
+      <div id="ai-rephraser-section">
+        <div class="rephrase-input-wrap">
+          <textarea id="rephrase-input" class="rephrase-input" placeholder="Type your reply... AI will suggest professional rewording" rows="2"
+            oninput="onRephraserInputChange()"
+            onkeydown="if(event.key==='Tab'){event.preventDefault();document.querySelector('.rephrase-chip')?.click();}"></textarea>
+          <button class="rephrase-btn" id="rephrase-generate-btn" onclick="generateRephrases()" disabled>✦ Rephrase</button>
+        </div>
+        <div class="rephrase-suggestions" id="rephrase-suggestions-container" style="display:none;">
+          <div class="rephrase-suggestion-title">📝 Professional suggestions:</div>
+          <div class="rephrase-suggestion-chips" id="rephrase-chips"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="whatsapp_chat.js"></script>
+  <script src="unread_popup.js"></script>
+  <script src="ai_assistant.js"></script>
+
+  <!-- Drawer open/close helpers -->
+  <script>
+    function toggleDrawer() {
+      const drawer  = document.getElementById('profile-drawer');
+      const overlay = document.getElementById('drawer-overlay');
+      const isOpen  = drawer.classList.contains('open');
+      if (isOpen) { closeDrawer(); } else { openDrawer(); }
+    }
+    function openDrawer() {
+      document.getElementById('profile-drawer').classList.add('open');
+      document.getElementById('drawer-overlay').classList.add('open');
+    }
+    function closeDrawer() {
+      document.getElementById('profile-drawer').classList.remove('open');
+      document.getElementById('drawer-overlay').classList.remove('open');
+    }
+  </script>
+</body>
+</html>
